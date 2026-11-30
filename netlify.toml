@@ -1,6 +1,7 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
-# Static Vite SPA with HashRouter and base "./": no rewrites, functions or env vars needed.
+# Static Vite SPA with HashRouter and base "./": no rewrites or functions.
+# Env (set in Netlify UI, inlined at build): VITE_POSTHOG_KEY enables PostHog analytics.
 [build]
   command = "npm run build"
   publish = "dist"

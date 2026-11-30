@@ -129,6 +129,11 @@ export function PrivacyPage() {
           scenariusz, w tym notatki.
         </p>
         <p>
+          Opublikowana wersja zbiera anonimowe statystyki w PostHog (serwery w UE): odwiedzone
+          strony, kliknięcia i nagrania sesji z zamaskowanymi polami. Nie używa plików cookie.
+          Widoki po wybraniu osoby (profil, CV, aplikacje, kandydaci) są wyłączone z analityki.
+        </p>
+        <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
           witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
         </p>

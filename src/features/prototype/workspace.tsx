@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { JobCard } from "@/features/jobs/job-card";
 import { ApplicationOfferPreview } from "@/features/jobs/application-offer-preview";
+import { PRIVATE_AREA_CLASS } from "@/lib/analytics";
 import { usePrototype } from "./store";
 import { currentPerson, publishedJobs, stageLabels, MIN_APPLICATION_ANSWER_LENGTH } from "./model";
 import { PageTitle, Empty, NotFound, Notice } from "./shell";
@@ -91,7 +92,8 @@ export function RequireRole({
         </Link>
       </Empty>
     );
-  return children;
+  // Persona workspaces show profiles, CVs and applications: keep them out of analytics.
+  return <div className={`${PRIVATE_AREA_CLASS} contents`}>{children}</div>;
 }
 export function WorkspaceHome() {
   const { state } = usePrototype();
