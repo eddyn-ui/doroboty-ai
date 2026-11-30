@@ -16,6 +16,47 @@ import posthog from "posthog-js";
  */
 export const PRIVATE_AREA_CLASS = "ph-no-capture";
 
+/** Query parameters that must not reach analytics (Netlify preview embed token). */
+const STRIPPED_PARAMS = ["_nf_embed"];
+
+function stripParams(url: string): string {
+  try {
+    const parsed = new URL(url);
+    for (const param of STRIPPED_PARAMS) parsed.searchParams.delete(param);
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
+/**
+ * The app uses hash routes, so the browser pathname is always "/". Rewrites
+ * `$pathname` to the route inside the hash (`/#/oferty?x=1` -> `/oferty`) so web
+ * analytics and paths can tell pages apart, and drops the Netlify embed token
+ * from captured URLs.
+ */
+export function normalizeHashRouteProperties(
+  properties: Record<string, unknown>,
+): Record<string, unknown> {
+  const result = { ...properties };
+  for (const key of ["$current_url", "$referrer", "$initial_current_url"]) {
+    const value = result[key];
+    if (typeof value === "string") result[key] = stripParams(value);
+  }
+  const currentUrl = result.$current_url;
+  if (typeof currentUrl === "string") {
+    try {
+      const hash = new URL(currentUrl).hash;
+      if (hash.startsWith("#/")) {
+        result.$pathname = hash.slice(1).split("?")[0] || "/";
+      }
+    } catch {
+      // keep the SDK's pathname
+    }
+  }
+  return result;
+}
+
 export function initAnalytics() {
   const key = import.meta.env.VITE_POSTHOG_KEY as string | undefined;
   if (!key) return;
@@ -30,6 +71,8 @@ export function initAnalytics() {
     // navigations would not produce pageviews.
     capture_pageview: { path: true, hash: true },
     capture_pageleave: true,
+    before_send: (event) =>
+      event ? { ...event, properties: normalizeHashRouteProperties(event.properties) } : event,
     session_recording: {
       maskAllInputs: true,
       blockClass: PRIVATE_AREA_CLASS,
