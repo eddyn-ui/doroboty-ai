@@ -26,7 +26,9 @@ export function initAnalytics() {
     persistence: "memory",
     person_profiles: "identified_only",
     autocapture: true,
-    capture_pageview: "history_change",
+    // Hash routes (/#/oferty): "history_change" only compares pathname, so hash
+    // navigations would not produce pageviews.
+    capture_pageview: { path: true, hash: true },
     capture_pageleave: true,
     session_recording: {
       maskAllInputs: true,

@@ -23,4 +23,4 @@ Manual check in the local dev server: `/#/app/profil` renders unchanged, the wor
 
 Netlify: `VITE_POSTHOG_KEY` set for all deploy contexts (a production-only value was refused with HTTP 403 by the API), so deploy previews also report to the same project.
 
-Production check in PostHog Activity → Live: pending.
+Production (c27fb26): PostHog Events showed `$pageview` and `clicked link with text "Zobacz oferty"` from https://doroboty-ai-j9xv.netlify.app/. No second pageview for `/#/oferty`: `capture_pageview: "history_change"` compares only pathname. Fixed with `{ path: true, hash: true }`; local debug run logged a `$pageview` per hash navigation. Local autocapture could not be observed because remote config cannot load against the dummy host. `./scripts/verify` passed again (36 unit, 34 e2e).
