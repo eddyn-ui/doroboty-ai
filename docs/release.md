@@ -1,6 +1,8 @@
-# Release runbook (Vercel)
+# Release runbook (Netlify)
 
 Owner: the project owner (repository eddyn-ui/doroboty-ai). She publishes, watches the first sessions and responds to problems. Contact for users: the person who shared the link.
+
+Production URL: https://doroboty-ai-j9xv.netlify.app (Netlify project `doroboty-ai-j9xv`, team "Eddyn's team").
 
 The app is a static site. No server, database, environment variables or secrets. Data (including E2 attempts) lives only in each visitor's browser (localStorage).
 
@@ -10,15 +12,17 @@ The app is a static site. No server, database, environment variables or secrets.
 2. Run locally: `npm ci`, `npm run build`, `npm test`, `npm run lint`. All must pass. The Vite chunk-size warning is known and not a blocker.
 3. Optional but recommended: `npm run preview` and walk the smoke test below on http://127.0.0.1:3001.
 
-## 2. Publish on Vercel (first time)
+## 2. How publishing works
 
-1. Sign in to vercel.com with GitHub. Add New → Project → import `eddyn-ui/doroboty-ai`.
-2. Framework preset: Vite. Build command `npm run build`, output directory `dist`, install command `npm ci`.
-3. Node.js version: 24.x (Settings → Build and Deployment → Node.js Version). Vercel's default is 26.x, which `package.json` engines (`>=24 <27`) also accept, but 24.x matches local checks.
-4. No environment variables are needed. Do not add any.
-5. Deploy. Every push to `main` creates a new production deployment; the deployment page shows the commit it was built from.
+The Netlify project is linked to `eddyn-ui/doroboty-ai`. Every push to `main` builds and publishes a new production deploy, usually in under a minute. The deploy list shows the commit each deploy was built from.
 
-Hash routing (`/#/...`) and `base: "./"` mean no rewrites are required.
+Build settings live in `netlify.toml` and win over the Netlify UI: build command `npm run build`, publish directory `dist`, Node.js 24. No environment variables are needed. Do not add any.
+
+Visitor access: production is public; Deploy Previews and branch deploys require a Netlify team login (Manage → Who can see it → Private, applies to Previews only).
+
+Hash routing (`/#/...`) and `base: "./"` mean no redirects or rewrites are required.
+
+If the link to the repository is ever lost: Manage → Build and deploy → Repository → Connect an existing repository → GitHub → `eddyn-ui/doroboty-ai`, branch `main`. Leave the build fields as `netlify.toml` fills them.
 
 ## 3. Smoke test right after publishing (about 5 minutes)
 
@@ -34,15 +38,16 @@ Roll back (section 4) if the page is blank, shows "Coś poszło nie tak", or the
 
 ## 4. Roll back to the previous version
 
-- Vercel: project overview → Production Deployment tile → Instant Rollback → pick the deployment → Continue → Confirm Rollback. On the Hobby plan only the immediately previous deployment is available.
-- Alternative: revert the bad commit on `main` and push; Vercel builds the reverted version.
+- Netlify: open the project → Manage → Build and deploy → Deploys → open the last good deploy → Publish deploy. The production URL serves it within seconds; nothing is rebuilt.
+- After a rollback, check whether Netlify has stopped auto publishing. If it has, turn auto publishing back on once the fix is pushed, otherwise later pushes will not go live.
+- Alternative: revert the bad commit on `main` and push; Netlify builds and publishes the reverted version.
 - Data impact: none on the server. Attempts stay in visitors' browsers. Storage keys are versioned (`doroboty.screening-review.v1`, `doroboty.prototype.v1`); a release that changes their shape must bump the version and be tested against an export first.
 
-Source: https://vercel.com/docs/instant-rollback (checked 2026-11-22).
+Source: https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/ (rollbacks and auto publishing).
 
 ## 5. When something breaks
 
-1. Diagnose: open the production URL in a private window. Check the Vercel deployment build log and the browser console. The app shows "Coś poszło nie tak" instead of a blank page after a render error and logs only the error name and message.
-2. Restore service: roll back (section 4). Then fix locally, run section 1 and publish again.
+1. Diagnose: open the production URL in a private window. Check the Netlify deploy log (Deploys → the deploy) and the browser console. The app shows "Coś poszło nie tak" instead of a blank page after a render error and logs only the error name and message.
+2. Restore service: roll back (section 4). Then fix locally, run section 1 and push to `main`.
 3. Recover E2 results: the only copy of an attempt is the visitor's browser and the downloaded JSON. After every E2 session ask the recruiter to click "Pobierz wyniki" and send the file before closing the browser; only then "Wyczyść". If a session's file is missing, ask the recruiter to reopen the same link in the same browser and download again.
 4. Communicate: tell the course instructor or the recruiter what happened, whether their saved answers are safe, and when to retry.
